@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>(ZIJFUADY x MEEUS) Jadwal Waktu Shalat &amp; Imsakiyah</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Spectral:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <div class="hero" style="text-align: left; padding: 20px">
+        <!-- Kotak Judul Utama yang Menonjol -->
+        <div class="kotak-utama">
+          <span class="label-kotak">Imsakiyah &amp; Jadwal Waktu Shalat</span>
+          <h1 class="main-title">
+            <span class="zijfuady">ZIJFUADY</span>
+            <span class="separator">&times;</span>
+            <span class="meeus">MEEUS</span>
+          </h1>
+        </div>
+        <p>
+          ZIJFUADY x MEEUS Merupakan Sebuah Platform Perhitungan Waktu Shalat
+          dan Imsakiyah yang Mengkorelasikan Antara Algoritma Buku
+          <em>Astronomical Algorithms</em> karya Jean Meeus Dengan Metode
+          KEMENAG RI
+        </p>
+
+        <p>
+          Kriteria Ketinggian Matahari, Jadwal Waktu Shalat KEMENAG RI :<br />
+
+          1. Imsak : 10 Menit Sebelum Waktu Shubuh<br />
+          2. Subuh : Ketinggian Matahari berada pada -20 di bawah ufuk langit
+          timur + 2 menit<br />
+          3. Terbit : Saat Matahari Terbit - Ihtiyat 2 Menit<br />
+          3. Dzuha : Matahari berada di ketinggian 4,5 (4 derajat, 30 menit) + 2
+          menit<br />
+          4. Zuhur : Saat Matahari Melewati Meredian Pass + Ihtiyat 2 menit<br />
+          5. Ashar : Saat Panjang bayangan Matahari = Panjang Benda + Panjang
+          Bayangan Benda Waktu Dzuhur + Ihtiyat 2 Menit<br />
+          6. Magrib : Matahari Berada Di ketinggian -1 di bawah ufuk langit
+          barat + ihtiyat 2 menit<br />
+          7. Isya : Matahari berada di ketinggian -18 di bawah ufuk langit barat
+          + ihtiyat 2 menit<br />
+        </p>
+
+        <p class="meta" id="meta"></p>
+
+        <!-- GPS dan hitung mundur -->
+        <div class="live">
+          <div>
+            <span>Waktu sekarang (real-time)</span>
+            <strong id="clock">--:--:--</strong>
+          </div>
+          <div>
+            <span id="nextName">Waktu shalat berikutnya</span>
+            <strong id="countdown">--:--:--</strong>
+          </div>
+          <div class="gpsbox">
+            <button id="gps">Gunakan Lokasi Saat Ini (GPS)</button>
+            <span id="gpsStatus" role="status"></span>
+          </div>
+        </div>
+
+        <!-- Diagram tinggi matahari -->
+        <div class="sun-card">
+          <div class="sun-card-head">
+            <span class="sun-card-title"
+              >Kurva Ketinggian Matahari (Altitude) &amp; Fase Waktu</span
+            >
+            <span class="sun-phase-pill" id="skyPhaseBadge"
+              >Fase Langit: Menyesuaikan...</span
+            >
+          </div>
+          <svg
+            id="sun"
+            viewBox="0 0 1000 245"
+            role="img"
+            aria-label="Diagram tinggi matahari sepanjang hari beserta waktu shalat dan dhuha"
+          ></svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Pilihan tanggal -->
+      <div class="controls">
+        <label>
+          Tanggal
+          <input type="date" id="date" min="1900-01-01" max="2100-12-31" />
+        </label>
+        <button id="prev">Hari sebelumnya</button>
+        <button id="next">Hari berikutnya</button>
+        <button id="today">Hari ini</button>
+      </div>
+
+      <!-- Tab navigasi -->
+      <nav role="tablist" aria-label="Bagian jadwal">
+        <button role="tab" data-t="harian">Waktu Shalat Harian</button>
+        <button role="tab" data-t="imsakiyah">Jadwal Imsakiyah</button>
+        <button role="tab" data-t="perhitungan">Data Perhitungan</button>
+        <button role="tab" data-t="koordinat">Data Koordinat</button>
+      </nav>
+
+      <!-- Bagian 1: waktu shalat harian -->
+      <section id="harian">
+        <h2 id="hTitle"></h2>
+        <p class="note" id="hNote"></p>
+        <ul class="times" id="times"></ul>
+      </section>
+
+      <!-- Bagian 2: jadwal imsakiyah -->
+      <section id="imsakiyah" hidden>
+        <h2 id="iTitle"></h2>
+        <div class="controls">
+          <label>
+            Periode
+            <select id="period">
+              <option value="month">Bulan dari tanggal terpilih</option>
+              <option value="ramadan">Ramadan 1448 H (perkiraan)</option>
+            </select>
+          </label>
+          <button id="copy">Salin tabel</button>
+          <button data-unduh="pdf">Unduh PDF</button>
+          <button data-unduh="jpg">Unduh JPG</button>
+          <button data-unduh="png">Unduh PNG</button>
+          <button data-unduh="csv">Unduh Excel (CSV)</button>
+          <span id="copied" role="status"></span>
+        </div>
+        <p class="note" id="iNote"></p>
+        <div class="scroll"><table id="tbl"></table></div>
+      </section>
+
+      <!-- Bagian 3: data perhitungan -->
+      <section id="perhitungan" hidden>
+        <h2>Data Perhitungan</h2>
+        <p class="note" id="pNote"></p>
+        <div class="grid" id="calc"></div>
+      </section>
+
+      <!-- Bagian 4: data koordinat -->
+      <section id="koordinat" hidden>
+        <h2>Data Koordinat</h2>
+        <p class="note">
+          Isi dalam derajat desimal. Lintang selatan bernilai negatif, lintang
+          utara bernilai positif, dan bujur timur bernilai positif, sedangkan
+          bujur barat bernilai negatif. Jika tidak yakin, gunakan tombol GPS
+          untuk mendeteksi lokasi.
+        </p>
+        <div class="form">
+          <label>Pilih Kota<select id="city"></select></label>
+          <label>Nama lokasi<input id="name" /></label>
+          <label>Lintang<input id="lat" type="number" step="any" /></label>
+          <label>Bujur<input id="lon" type="number" step="any" /></label>
+          <label>
+            Zona waktu
+            <select id="zone">
+              <option value="auto">Otomatis menurut bujur</option>
+              <option value="7">WIB (UTC+7)</option>
+              <option value="8">WITA (UTC+8)</option>
+              <option value="9">WIT (UTC+9)</option>
+            </select>
+          </label>
+        </div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="box">
+          <h3>Koordinat yang dipakai</h3>
+          <dl id="coord"></dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>Supported by OLIA</p>
+      <small>Observer and Librarian Indonesian Astronomers</small>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+      (function () {
+        // Daftar gambar latar Unsplash sesuai kondisi langit awal masuk waktu shalat
+        const skyThemes = {
+          isya_malam:
+            "https://images.unsplash.com/photo-1668667060032-3768d9daf8f2?auto=format&fit=crop&w=1920&q=80",
+          subuh:
+            "https://images.unsplash.com/photo-1572449891156-02dd164f0db2?auto=format&fit=crop&w=1920&q=80",
+          terbit:
+            "https://images.unsplash.com/photo-1722304358813-eac03cd0351e?auto=format&fit=crop&w=1920&q=80",
+          dzuhur:
+            "https://images.unsplash.com/photo-1665286665654-877030141793?auto=format&fit=crop&w=1920&q=80",
+          ashar:
+            "https://images.unsplash.com/photo-1572449891156-02dd164f0db2?auto=format&fit=crop&w=1920&q=80",
+          magrib:
+            "https://images.unsplash.com/photo-1722304358813-eac03cd0351e?auto=format&fit=crop&w=1920&q=80",
+        };
+
+        const temaFase = {
+          isya: "isya_malam",
+          imsak: "isya_malam",
+          subuh: "subuh",
+          terbit: "terbit",
+          dhuha: "dzuhur",
+          dzuhur: "dzuhur",
+          ashar: "ashar",
+          maghrib: "magrib",
+        };
+
+        const labelFase = {
+          isya: "Malam / Isya",
+          imsak: "Sahur / Imsak",
+          subuh: "Fajar / Subuh",
+          terbit: "Syuruq / Terbit",
+          dhuha: "Pagi Cerah / Dhuha",
+          dzuhur: "Siang Terik / Dzuhur",
+          ashar: "Sore Teduh / Ashar",
+          maghrib: "Senja / Maghrib",
+        };
+
+        // Preload semua gambar Unsplash agar perpindahan mulus
+        new Set(Object.values(skyThemes)).forEach((url) => {
+          const img = new Image();
+          img.src = url;
+        });
+
+        const headerEl = document.querySelector("header");
+        const phaseBadge = document.getElementById("skyPhaseBadge");
+
+        function updateSkyBackground() {
+          const fase = headerEl.dataset.langit || "isya";
+          const tema = temaFase[fase] || "isya_malam";
+          const targetBg = `url("${skyThemes[tema]}")`;
+
+          // Sinkronkan gambar background Unsplash pada body
+          if (document.body.style.backgroundImage !== targetBg) {
+            document.body.style.backgroundImage = targetBg;
+          }
+
+          // Sinkronkan rona overlay & palet warna tema ke root
+          if (document.documentElement.dataset.langit !== fase) {
+            document.documentElement.dataset.langit = fase;
+          }
+
+          if (phaseBadge) {
+            phaseBadge.textContent =
+              "Kondisi Langit: " + (labelFase[fase] || fase.toUpperCase());
+          }
+        }
+
+        // Pantau perubahan atribut data-langit secara langsung & via interval
+        const observer = new MutationObserver(updateSkyBackground);
+        observer.observe(headerEl, {
+          attributes: true,
+          attributeFilter: ["data-langit"],
+        });
+        updateSkyBackground();
+        setInterval(updateSkyBackground, 1000);
+
+        // Penyempurna Grafik Matahari & Penanda Waktu Dhuha
+        const sunSvg = document.getElementById("sun");
+        let enhancingSun = false;
+
+        function enhanceSunDiagram() {
+          if (!sunSvg || enhancingSun) return;
+          enhancingSun = true;
+
+          try {
+            const NS = "http://www.w3.org/2000/svg";
+
+            if (!sunSvg.querySelector("#sunEnhanceDefs")) {
+              const defs = document.createElementNS(NS, "defs");
+              defs.id = "sunEnhanceDefs";
+              defs.innerHTML = `
+                <linearGradient id="sunCurveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.7" />
+                  <stop offset="22%" stop-color="#f7a072" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#ffe082" stop-opacity="1" />
+                  <stop offset="78%" stop-color="#f79d65" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#7aa2f7" stop-opacity="0.7" />
+                </linearGradient>
+                <linearGradient id="sunAreaFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffd36b" stop-opacity="0.32" />
+                  <stop offset="75%" stop-color="#ffd36b" stop-opacity="0.04" />
+                  <stop offset="100%" stop-color="#ffd36b" stop-opacity="0" />
+                </linearGradient>
+                <filter id="sunGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              `;
+              sunSvg.insertBefore(defs, sunSvg.firstChild);
+            }
+
+            const paths = Array.from(sunSvg.querySelectorAll("path"));
+            paths.forEach((p) => {
+              const d = p.getAttribute("d") || "";
+              if (d.includes("L") || d.includes("C") || d.includes("Q")) {
+                if (
+                  !p.getAttribute("fill") ||
+                  p.getAttribute("fill") === "none"
+                ) {
+                  p.setAttribute("stroke", "url(#sunCurveGrad)");
+                  p.setAttribute("stroke-width", "3");
+                  p.setAttribute("filter", "url(#sunGlow)");
+                } else if (p.getAttribute("fill") !== "none") {
+                  p.setAttribute("fill", "url(#sunAreaFill)");
+                }
+              }
+            });
+
+            const existingTexts = Array.from(sunSvg.querySelectorAll("text"));
+            const hasDhuha = existingTexts.some((t) =>
+              /dhuha|duha/i.test(t.textContent || ""),
+            );
+
+            if (!hasDhuha) {
+              const terbitText = existingTexts.find((t) =>
+                /terbit|syuruq/i.test(t.textContent || ""),
+              );
+              const dzuhurText = existingTexts.find((t) =>
+                /dzuhur|zuhur/i.test(t.textContent || ""),
+              );
+
+              if (terbitText && dzuhurText) {
+                const xTerbit = parseFloat(terbitText.getAttribute("x") || "0");
+                const xDzuhur = parseFloat(dzuhurText.getAttribute("x") || "0");
+                const xDhuha = xTerbit + (xDzuhur - xTerbit) * 0.14;
+
+                const mainCurve = paths.find(
+                  (p) =>
+                    !p.getAttribute("fill") ||
+                    p.getAttribute("fill") === "none",
+                );
+                let yDhuha =
+                  parseFloat(terbitText.getAttribute("y") || "140") - 16;
+
+                if (
+                  mainCurve &&
+                  typeof mainCurve.getTotalLength === "function"
+                ) {
+                  const totalLen = mainCurve.getTotalLength();
+                  let bestDiff = Infinity;
+                  for (let i = 0; i <= 200; i++) {
+                    const pt = mainCurve.getPointAtLength((totalLen * i) / 200);
+                    const diff = Math.abs(pt.x - xDhuha);
+                    if (diff < bestDiff) {
+                      bestDiff = diff;
+                      yDhuha = pt.y;
+                    }
+                  }
+                }
+
+                let jamDhuha = "";
+                const liDhuha = Array.from(
+                  document.querySelectorAll("#times li"),
+                ).find((li) => /dhuha|duha/i.test(li.textContent || ""));
+                if (liDhuha) {
+                  const bEl = liDhuha.querySelector("b");
+                  if (bEl) jamDhuha = bEl.textContent.trim();
+                }
+
+                const oldMarker = sunSvg.querySelector("#dhuha-marker-group");
+                if (oldMarker) oldMarker.remove();
+
+                const g = document.createElementNS(NS, "g");
+                g.id = "dhuha-marker-group";
+                g.innerHTML = `
+                  <line x1="${xDhuha}" y1="${yDhuha}" x2="${xDhuha}" y2="195"
+                        stroke="#7ee8fa" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85" />
+                  <circle cx="${xDhuha}" cy="${yDhuha}" r="5"
+                        fill="#7ee8fa" stroke="#ffffff" stroke-width="1.5" filter="url(#sunGlow)" />
+                  <text x="${xDhuha}" y="${Math.max(17, yDhuha - 22)}" text-anchor="middle"
+                        style="fill:#ffffff; font-weight:300; font-size:14px;">Dhuha</text>
+
+                `;
+                sunSvg.appendChild(g);
+              }
+            }
+          } finally {
+            enhancingSun = false;
+          }
+        }
+
+        if (sunSvg) {
+          const sunObs = new MutationObserver(() => {
+            requestAnimationFrame(enhanceSunDiagram);
+          });
+          sunObs.observe(sunSvg, { childList: true, subtree: true });
+          setTimeout(enhanceSunDiagram, 300);
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,767 @@
+/* ===== RESET & VARIABEL DASAR ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 0vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --bg: #0b192c;
+  --panel: rgba(255, 253, 249, 0.9);
+  --panel-solid: #fffdf9;
+  --ink: #1e1830;
+  --mute: #5c536b;
+  --line: rgba(134, 88, 31, 0.22);
+  --brass: #86581f;
+  --sky: #131c3a;
+  --skyink: #f8f4ec;
+  --skymute: #e2dcf0;
+  --gold: #f5d889;
+  --hi: rgba(241, 233, 218, 0.85);
+  --disp: "Spectral", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Palet langit sinkron dengan foto Unsplash */
+  --atas: #080d21;
+  --tengah: #121c42;
+  --bawah: #1c2c5e;
+  --overlay-top: rgba(8, 13, 33, 0.62);
+  --overlay-mid: rgba(18, 28, 66, 0.45);
+  --overlay-bot: rgba(10, 16, 36, 0.72);
+  --glow-langit: rgba(122, 162, 247, 0.28);
+}
+
+/* ===== PALET SINKRON KONDISI LANGIT PER WAKTU SHALAT ===== */
+@property --atas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #080d21;
+}
+@property --tengah {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #121c42;
+}
+@property --bawah {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c2c5e;
+}
+
+:root[data-langit="isya"] {
+  --atas: #080d21;
+  --tengah: #121c42;
+  --bawah: #1c2c5e;
+  --overlay-top: rgba(8, 13, 33, 0.62);
+  --overlay-mid: rgba(18, 28, 66, 0.42);
+  --overlay-bot: rgba(8, 13, 33, 0.75);
+  --glow-langit: rgba(122, 162, 247, 0.28);
+}
+
+:root[data-langit="imsak"] {
+  --atas: #0c1336;
+  --tengah: #1e2961;
+  --bawah: #3a3f7d;
+  --overlay-top: rgba(12, 19, 54, 0.6);
+  --overlay-mid: rgba(30, 41, 97, 0.42);
+  --overlay-bot: rgba(15, 22, 56, 0.72);
+  --glow-langit: rgba(165, 180, 252, 0.28);
+}
+
+:root[data-langit="subuh"] {
+  --atas: #132254;
+  --tengah: #344785;
+  --bawah: #7d5b82;
+  --overlay-top: rgba(19, 34, 84, 0.55);
+  --overlay-mid: rgba(52, 71, 133, 0.36);
+  --overlay-bot: rgba(36, 32, 68, 0.68);
+  --glow-langit: rgba(244, 162, 97, 0.32);
+}
+
+:root[data-langit="terbit"] {
+  --atas: #1f4478;
+  --tengah: #5b6994;
+  --bawah: #c46d45;
+  --overlay-top: rgba(26, 48, 86, 0.5);
+  --overlay-mid: rgba(91, 105, 148, 0.32);
+  --overlay-bot: rgba(54, 34, 38, 0.64);
+  --glow-langit: rgba(255, 183, 107, 0.35);
+}
+
+:root[data-langit="dhuha"] {
+  --atas: #0e4d8a;
+  --tengah: #1b6eb5;
+  --bawah: #4596c7;
+  --overlay-top: rgba(14, 65, 118, 0.48);
+  --overlay-mid: rgba(27, 110, 181, 0.3);
+  --overlay-bot: rgba(12, 46, 86, 0.62);
+  --glow-langit: rgba(126, 232, 250, 0.32);
+}
+
+:root[data-langit="dzuhur"] {
+  --atas: #08488a;
+  --tengah: #1368b8;
+  --bawah: #358cd1;
+  --overlay-top: rgba(8, 58, 114, 0.46);
+  --overlay-mid: rgba(19, 104, 184, 0.28);
+  --overlay-bot: rgba(10, 44, 84, 0.62);
+  --glow-langit: rgba(144, 224, 239, 0.32);
+}
+
+:root[data-langit="ashar"] {
+  --atas: #194575;
+  --tengah: #486b94;
+  --bawah: #b58345;
+  --overlay-top: rgba(25, 62, 104, 0.5);
+  --overlay-mid: rgba(72, 107, 148, 0.34);
+  --overlay-bot: rgba(44, 42, 48, 0.66);
+  --glow-langit: rgba(255, 209, 102, 0.32);
+}
+
+:root[data-langit="maghrib"] {
+  --atas: #1b1947;
+  --tengah: #632b59;
+  --bawah: #b84a2e;
+  --overlay-top: rgba(27, 25, 71, 0.56);
+  --overlay-mid: rgba(99, 43, 89, 0.38);
+  --overlay-bot: rgba(42, 20, 36, 0.72);
+  --glow-langit: rgba(255, 123, 84, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f152b;
+    --panel: rgba(18, 25, 48, 0.86);
+    --panel-solid: #141c36;
+    --ink: #f2eef8;
+    --mute: #b8b0c9;
+    --line: rgba(245, 216, 137, 0.22);
+    --brass: #f5d889;
+    --hi: rgba(36, 48, 86, 0.85);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f152b;
+  --panel: rgba(18, 25, 48, 0.86);
+  --panel-solid: #141c36;
+  --ink: #f2eef8;
+  --mute: #b8b0c9;
+  --line: rgba(245, 216, 137, 0.22);
+  --brass: #f5d889;
+  --hi: rgba(36, 48, 86, 0.85);
+  color-scheme: dark;
+}
+
+/* Latar belakang Unsplash penuh layar */
+body {
+  color: var(--ink);
+  font: 15px/1.55 var(--body);
+  background-color: var(--atas);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  transition: background-color 1.5s ease-in-out;
+  isolation: isolate;
+}
+
+/* Lapisan rona warna atmosfer langit di atas foto Unsplash agar menyatu & teks terbaca */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--overlay-top) 0%,
+    var(--overlay-mid) 48%,
+    var(--overlay-bot) 100%
+  );
+  z-index: -1;
+  pointer-events: none;
+  transition: background 2s ease;
+}
+
+.wrap {
+  width: min(1040px, 92vw);
+  margin-inline: auto;
+}
+
+/* ===== HEADER TRANSPARAN MENYATU DENGAN FOTO UNSPLASH ===== */
+header {
+  color: var(--skyink);
+  padding: 36px 16px 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 24, 0.35) 0%,
+    rgba(6, 10, 24, 0.08) 85%,
+    transparent 100%
+  );
+  border-bottom: 1px solid rgba(245, 216, 137, 0.28);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.hero {
+  width: min(1040px, 94vw);
+  margin-inline: auto;
+}
+
+/* ===== KOTAK JUDUL UTAMA YANG MENONJOL (.kotak-utama) ===== */
+.kotak-utama {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 14px 26px 16px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(10, 18, 44, 0.86) 0%,
+    rgba(22, 37, 82, 0.76) 100%
+  );
+  border: 2px solid var(--gold);
+  border-left: 2px solid var(--gold);
+  box-shadow:
+    0 10px 26px rgba(4, 8, 22, 0.48),
+    0 0 24px var(--glow-langit),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.kotak-utama .label-kotak {
+  display: block;
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7ee8fa;
+  margin-bottom: 6px;
+}
+
+.kotak-utama .main-title {
+  margin: 0;
+  font-family: "El Messiri", var(--disp);
+  font-weight: 700;
+  font-size: clamp(26px, 4.5vw, 42px);
+  line-height: 1.05;
+  letter-spacing: 0.07em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kotak-utama .zijfuady {
+  color: #ffe399;
+  text-shadow: 0 2px 12px rgba(255, 215, 115, 0.38);
+}
+
+.kotak-utama .separator {
+  color: #7ee8fa;
+  font-weight: 500;
+  font-size: 0.88em;
+}
+
+.kotak-utama .meeus {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.28);
+}
+
+/* Teks deskripsi & kriteria rata kiri rapi */
+header .hero > p {
+  max-width: 72ch;
+  margin: 12px 0 0;
+  font: 400 14.5px/1.68 var(--body);
+  color: #f3f6ff;
+  text-align: left;
+}
+
+header .hero > p.meta {
+  color: var(--gold);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-top: 14px;
+}
+
+/* ===== HITUNG MUNDUR DAN GPS ===== */
+.live {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: center;
+  text-align: center;
+  margin-top: 22px;
+  border-radius: 12px;
+  background: rgba(10, 17, 40, 0.52);
+  border: 1px solid rgba(245, 216, 137, 0.38);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.live > div {
+  padding: 16px 12px;
+  min-width: 0;
+}
+
+.live > div + div {
+  border-left: 1px solid rgba(245, 216, 137, 0.28);
+}
+
+.live span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--skymute);
+}
+
+.live strong {
+  display: block;
+  font: 600 clamp(24px, 5.2vw, 48px)/1.15 var(--mono);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+#clock {
+  color: #ffffff;
+}
+
+.live .gpsbox {
+  grid-column: 1 / -1;
+  max-width: none;
+  border-left: 0;
+  border-top: 1px solid rgba(245, 216, 137, 0.25);
+  padding: 11px 14px;
+  background: rgba(6, 11, 28, 0.35);
+}
+
+.gpsbox button {
+  background: rgba(245, 216, 137, 0.16);
+  color: #fff8e6;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  margin: 0 10px 0 0;
+  padding: 6px 14px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.gpsbox button:hover {
+  background: var(--gold);
+  color: #111836;
+  text-shadow: none;
+}
+
+.gpsbox span {
+  display: inline;
+  font-size: 12.5px;
+}
+
+/* ===== KARTU GRAFIK MATAHARI ===== */
+.sun-card {
+  margin-top: 20px;
+  padding: 14px 16px 10px;
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 16, 38, 0.64) 0%,
+    rgba(14, 24, 54, 0.5) 100%
+  );
+  border: 1px solid rgba(245, 216, 137, 0.34);
+  box-shadow: 0 10px 28px rgba(4, 9, 24, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.sun-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(245, 216, 137, 0.24);
+}
+
+.sun-card-title {
+  font: 500 12.5px var(--mono);
+  color: var(--gold);
+  letter-spacing: 0.03em;
+}
+
+.sun-phase-pill {
+  font: 600 11.5px var(--mono);
+  color: #e0f7fa;
+  background: rgba(126, 232, 250, 0.16);
+  border: 1px solid rgba(126, 232, 250, 0.42);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+#sun {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+#sun text {
+  font: 11px var(--mono);
+  fill: #e8ecf8;
+}
+
+#kini line {
+  stroke: var(--gold);
+  stroke-dasharray: 3 4;
+  opacity: 0.7;
+}
+
+#kini .inti {
+  fill: #ffd36b;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+#kini .halo {
+  fill: #ffd36b;
+  opacity: 0.32;
+}
+
+#kini.malam .inti {
+  fill: #1b2856;
+  stroke: var(--gold);
+}
+
+#kini.malam .halo {
+  opacity: 0.14;
+}
+
+/* ===== KONTEN UTAMA ===== */
+main.wrap {
+  margin-top: 22px;
+  margin-bottom: 28px;
+  padding: 8px 24px 28px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid rgba(245, 216, 137, 0.32);
+  box-shadow: 0 18px 44px rgba(5, 10, 26, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 16px;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mute);
+  min-width: 0;
+}
+
+input,
+select,
+button {
+  font: 500 14px var(--body);
+  color: var(--ink);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-height: 40px;
+  max-width: 100%;
+}
+
+button {
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+button:hover {
+  border-color: var(--brass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
+  border-block: 1px solid var(--line);
+}
+
+nav button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 13px 4px 10px;
+  color: var(--mute);
+  font: 500 16.5px var(--disp);
+}
+
+nav button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--brass);
+  font-weight: 600;
+}
+
+section {
+  padding-block: 22px;
+}
+
+h2 {
+  font: 600 26px var(--disp);
+  text-align: center;
+  margin: 4px 0 6px;
+  text-wrap: balance;
+}
+
+h3 {
+  font: 600 16px var(--disp);
+  color: var(--brass);
+  margin: 0 0 8px;
+}
+
+p.note {
+  color: var(--mute);
+  font-size: 13px;
+  max-width: 65ch;
+  margin: 4px auto 18px;
+  text-align: center;
+}
+
+#imsakiyah .controls {
+  justify-content: center;
+}
+
+/* Daftar Waktu Shalat */
+.times {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brass);
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+.times li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.times li:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+
+.times span {
+  font: 500 20px var(--disp);
+}
+
+.times b {
+  font: 600 30px var(--mono);
+}
+
+.times small {
+  display: block;
+  font: 12px var(--body);
+  color: var(--mute);
+}
+
+.times li.next {
+  background: linear-gradient(90deg, var(--atas), var(--tengah));
+  box-shadow: inset 5px 0 var(--gold);
+}
+
+.times li.next span,
+.times li.next b {
+  color: var(--gold);
+}
+
+.times li.next small {
+  color: #e4e8f7;
+}
+
+/* Tabel Imsakiyah */
+.scroll {
+  overflow-x: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brass);
+  border-radius: 8px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 9px 11px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font: 600 13px var(--body);
+  background: var(--atas);
+  color: var(--gold);
+}
+
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+
+tbody tr:nth-child(even) td {
+  background: var(--hi);
+}
+
+tbody tr.sel td {
+  background: var(--gold);
+  color: #131c3a;
+  font-weight: 600;
+}
+
+/* Grid Perhitungan & Koordinat */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.box {
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brass);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+
+dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+
+dt {
+  color: var(--mute);
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.err {
+  color: var(--brass);
+  font-size: 13px;
+  min-height: 1.4em;
+}
+
+/* Footer */
+footer.wrap {
+  padding: 18px 16px 32px;
+  text-align: center;
+  color: #f4f1ea;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+footer p {
+  margin: 0;
+  font: 500 17px var(--disp);
+  color: var(--gold);
+}
+
+footer small {
+  color: #dce3f7;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 640px) {
+  .kotak-utama {
+    display: block;
+    padding: 12px 18px 14px;
+  }
+
+  .kotak-utama .main-title {
+    font-size: clamp(22px, 6.5vw, 30px);
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .times {
+    grid-template-columns: 1fr;
+  }
+  .times li:nth-child(odd) {
+    border-right: 0;
+  }
+  .times b {
+    font-size: 26px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+  }
+  main.wrap {
+    padding-inline: 14px;
+  }
+  #sun text {
+    font-size: 16px;
+  }
+}
+
+/* ===== PERBAIKAN: kotak Data Koordinat tidak menempel ===== */
+.form label {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.form input,
+.form select {
+  width: 100%;
+  min-width: 0;
+}
